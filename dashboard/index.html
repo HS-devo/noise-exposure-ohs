@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noise Exposure Analytics | OpenOHS</title>
+  <meta name="description" content="Occupational noise exposure analytics, risk exploration, and predictive modeling dashboard.">
+  <script>
+    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+      document.documentElement.classList.add("embed-mode");
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="svg-tooltip" class="svg-tooltip" role="status" aria-live="polite" hidden></div>
+
+  <header class="hero-header" id="site-header">
+    <div class="container hero-inner">
+      <div class="hero-top-row">
+        <div class="brand-mark">
+          <span class="brand-box">OHS</span>
+          <span class="brand-title">Noise Exposure Analytics</span>
+        </div>
+        <div class="hero-badge-row">
+          <span class="badge">NIOSH HHE (n = 1,479)</span>
+          <span class="badge">REL 85 dBA &bull; PEL 90 dBA</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav-wrapper" aria-label="Dashboard Sections">
+    <div class="container tab-nav-inner">
+      <div class="tab-list" role="tablist" aria-label="OHS Dashboard Views">
+        <button class="tab-btn active" role="tab" id="btn-tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+          <span class="tab-label">Overview</span>
+        </button>
+        <button class="tab-btn" role="tab" id="btn-tab-explorer" aria-selected="false" aria-controls="panel-explorer" data-tab="explorer">
+          <span class="tab-label">Risk Explorer</span>
+        </button>
+        <button class="tab-btn" role="tab" id="btn-tab-predictor" aria-selected="false" aria-controls="panel-predictor" data-tab="predictor">
+          <span class="tab-label">Predictive Estimator</span>
+        </button>
+        <button class="tab-btn" role="tab" id="btn-tab-validation" aria-selected="false" aria-controls="panel-validation" data-tab="validation">
+          <span class="tab-label">Model Validation</span>
+        </button>
+        <button class="tab-btn" role="tab" id="btn-tab-reference" aria-selected="false" aria-controls="panel-reference" data-tab="reference">
+          <span class="tab-label">Reference</span>
+        </button>
+      </div>
+      <div class="nav-right-controls">
+        <div class="audience-pills" role="group" aria-label="Perspective">
+          <button type="button" class="audience-pill active" data-lens="all">All</button>
+          <button type="button" class="audience-pill" data-lens="ohs">OHS</button>
+          <button type="button" class="audience-pill" data-lens="ds">Data Science</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+    <!-- TAB 1: OHS OVERVIEW (Compliance Tiers at Top, Compact KPIs Under Chart, No Funnel) -->
+    <section id="panel-overview" class="tab-panel active" role="tabpanel" aria-labelledby="btn-tab-overview">
+      <article class="card">
+        <div class="card-header">
+          <h3>Compliance Tiers</h3>
+        </div>
+        <div id="compliance-tier-container" class="tier-stack-container"></div>
+        <div class="outlier-callout" id="outlier-callout"></div>
+      </article>
+
+      <article class="card drilldown-card" id="tier-drilldown-panel" hidden>
+        <div class="card-header">
+          <h3 id="tier-drilldown-title">Tier Drill-Down</h3>
+          <div class="drilldown-actions">
+            <button type="button" id="btn-tier-to-explorer" class="btn btn-primary btn-sm">Open in Explorer &rarr;</button>
+            <button type="button" id="btn-close-tier-drilldown" class="btn btn-outline-dark btn-sm">Close</button>
+          </div>
+        </div>
+        <div id="tier-drilldown-body"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h3>TWA Distribution vs. Exposure Limits</h3>
+          <span class="card-tag" id="hist-meta-tag">n = 1,479</span>
+        </div>
+        <div id="overview-histogram" class="chart-container"></div>
+        <div id="overview-boxplot-strip" class="boxplot-summary-strip"></div>
+        <div id="overview-kpis" class="kpi-grid kpi-grid-compact"></div>
+      </article>
+
+      <article class="card ohs-primer-card" id="ohs-primer-card">
+        <div class="card-header">
+          <h3>Acoustic Reference</h3>
+          <span class="card-tag">+3 dBA = 2&times; Energy</span>
+        </div>
+        <div class="primer-compact">
+          <div><strong>NIOSH REL (85 dBA):</strong> 3 dB exchange rate; triggers Hearing Conservation Program (HCP).</div>
+          <div><strong>OSHA PEL (90 dBA):</strong> 5 dB exchange rate; requires engineering/administrative controls.</div>
+          <div><strong>Pre-Sampling Triage:</strong> Predicts exceedance from role &amp; task before dosimetry.</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: EXPOSURE RISK EXPLORER -->
+    <section id="panel-explorer" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-explorer" hidden>
+      <article class="card filter-card">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="filter-nora">NORA Sector</label>
+            <select id="filter-nora"><option value="">All Sectors</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-naics">NAICS Code</label>
+            <select id="filter-naics"><option value="">All NAICS</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-noise-type">Noise Type</label>
+            <select id="filter-noise-type"><option value="">All Types</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-tier">Compliance Tier</label>
+            <select id="filter-tier">
+              <option value="">All Tiers</option>
+              <option value="Safe">Safe (&lt;85 dBA)</option>
+              <option value="Warning">Warning (85&ndash;89.9 dBA)</option>
+              <option value="Danger">Danger (&ge;90 dBA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-search">Job / Activity</label>
+            <input type="search" id="filter-search" placeholder="screener, saw, press...">
+          </div>
+          <div class="form-group filter-action-group">
+            <button type="button" id="btn-reset-filters" class="btn btn-secondary">Reset</button>
+          </div>
+        </div>
+        <div id="explorer-drilldown-bar" class="drilldown-breadcrumbs" hidden></div>
+      </article>
+
+      <div id="explorer-kpis" class="kpi-grid"></div>
+
+      <div class="grid-two-equal">
+        <article class="card">
+          <div class="card-header">
+            <h3>Exceedance (&ge;85 dBA) by Sector</h3>
+            <span class="card-tag">Click Bar to Filter</span>
+          </div>
+          <div id="explorer-sector-chart" class="chart-container"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Exceedance by Noise Type</h3>
+            <span class="card-tag">Click Bar to Filter</span>
+          </div>
+          <div id="explorer-noise-type-chart" class="chart-container"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h3>Job Title &amp; Activity Summary</h3>
+          <span class="card-tag" id="explorer-table-count">0 groups</span>
+        </div>
+        <div id="role-drilldown-card" class="role-drilldown-box" hidden></div>
+        <div class="table-responsive">
+          <table class="data-table" id="explorer-table">
+            <thead>
+              <tr>
+                <th>Job Title</th>
+                <th>Activity</th>
+                <th>NAICS</th>
+                <th class="num">n</th>
+                <th class="num">Mean dBA</th>
+                <th class="num">Max dBA</th>
+                <th class="num">&ge;85 dBA</th>
+                <th>Tier</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 3: PREDICTIVE ESTIMATOR -->
+    <section id="panel-predictor" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-predictor" hidden>
+      <article class="card preset-card">
+        <div class="preset-header">
+          <span class="preset-title">Presets:</span>
+          <div id="preset-buttons" class="preset-btn-group"></div>
+        </div>
+      </article>
+
+      <div class="predictor-layout">
+        <article class="card predictor-form-card">
+          <div class="card-header">
+            <h3>Scenario Inputs</h3>
+            <span class="card-tag">4 Features</span>
+          </div>
+
+          <form id="predictor-form" class="predictor-form" novalidate>
+            <div class="form-group">
+              <label for="pred-naics">NAICS Code</label>
+              <input type="text" id="pred-naics" list="datalist-naics" autocomplete="off" required placeholder="e.g. 488119">
+              <datalist id="datalist-naics"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="pred-job">Job Title</label>
+              <input type="text" id="pred-job" list="datalist-jobs" autocomplete="off" required placeholder="e.g. screener">
+              <datalist id="datalist-jobs"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="pred-activity">Noise-Generating Activity</label>
+              <input type="text" id="pred-activity" list="datalist-activities" autocomplete="off" required placeholder="Activity">
+              <datalist id="datalist-activities"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="pred-noise-type">Noise Type</label>
+              <select id="pred-noise-type" required></select>
+            </div>
+            <div class="form-group">
+              <label for="pred-model">Audit Model</label>
+              <select id="pred-model">
+                <option value="enhanced_depth5">Target+Label CART &mdash; Depth 5</option>
+                <option value="enhanced_depth7">Target+Label CART &mdash; Depth 7</option>
+                <option value="baseline_depth7">Baseline Label CART &mdash; Depth 7</option>
+                <option value="regression_forest">50-Tree RF Regressor (Depth 8)</option>
+              </select>
+            </div>
+            <button type="submit" id="btn-run-prediction" class="btn btn-primary btn-full">Estimate Exposure</button>
+          </form>
+        </article>
+
+        <div class="predictor-results-col">
+          <div class="prediction-cards-grid">
+            <article class="card result-card" id="classification-result-card">
+              <div class="card-header">
+                <h3>Risk Classification</h3>
+                <span class="card-tag" id="cls-model-tag">enhanced_depth5</span>
+              </div>
+              <div id="classification-output" class="result-body"></div>
+            </article>
+
+            <article class="card result-card" id="regression-result-card">
+              <div class="card-header">
+                <h3>TWA Estimate (50-Tree RF)</h3>
+                <span class="card-tag">dBA</span>
+              </div>
+              <div id="regression-output" class="result-body"></div>
+            </article>
+          </div>
+
+          <article class="card" id="decision-path-card">
+            <div class="card-header">
+              <h3>Auditable Decision Path</h3>
+              <span class="card-tag" id="path-model-tag">Tree Trace</span>
+            </div>
+            <div id="encoded-vector-strip" class="encoded-strip"></div>
+            <div id="decision-path-output" class="decision-path-container"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MODEL VALIDATION (CRISP-DM Funnel at Top) -->
+    <section id="panel-validation" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-validation" hidden>
+      <article class="card">
+        <div class="card-header">
+          <h3>CRISP-DM Data Pipeline Funnel</h3>
+          <span class="card-tag">Automated Ingestion &rarr; Analytical Cohort</span>
+        </div>
+        <div id="pipeline-funnel-container" class="funnel-grid"></div>
+      </article>
+
+      <article class="card ds-arch-card" id="ds-architecture-card">
+        <div class="ds-arch-grid">
+          <div class="ds-arch-item">
+            <span class="ds-arch-label">Cohort &amp; Split</span>
+            <strong>1,479 Rows &bull; 70/30 Stratified</strong>
+            <small>1,035 train / 444 test (seed=42); 53 IQR extremes retained.</small>
+          </div>
+          <div class="ds-arch-item">
+            <span class="ds-arch-label">Feature Selection</span>
+            <strong>4 Predictors &bull; NORA Pruned</strong>
+            <small>NORA vs. NAICS collinearity &chi;&sup2; = 9,964.95 (<em>p</em> &approx; 0.0).</small>
+          </div>
+          <div class="ds-arch-item">
+            <span class="ds-arch-label">Encoding</span>
+            <strong>Train-Only Target Encoding</strong>
+            <small>Job Title (199) &amp; Activity (97) fit strictly on X_train.</small>
+          </div>
+          <div class="ds-arch-item">
+            <span class="ds-arch-label">Runtime Stack</span>
+            <strong>Pure-NumPy &rarr; Static JSON</strong>
+            <small>Python 3.11+ &amp; zero-CDN JS (1,479/1,479 parity).</small>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid-two-asymmetric">
+        <article class="card">
+          <div class="card-header">
+            <h3>Depth Sweep (1&ndash;15)</h3>
+            <span class="card-tag">Optimal: Depth 3&ndash;7</span>
+          </div>
+          <div id="validation-depth-sweep" class="chart-container"></div>
+          <details class="ds-details-drilldown">
+            <summary>View Depth 1&ndash;15 Metrics Table</summary>
+            <div id="depth-sweep-table-wrap" class="table-responsive"></div>
+          </details>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Chi-Square Feature Importance</h3>
+            <span class="card-tag">&chi;&sup2; vs. &ge;85 dBA</span>
+          </div>
+          <div id="validation-chi-square" class="chart-container"></div>
+          <div id="collinearity-callout" class="collinearity-box"></div>
+        </article>
+      </div>
+
+      <div class="grid-two-asymmetric">
+        <article class="card">
+          <div class="card-header">
+            <h3>ROC Curves (n = 444)</h3>
+            <span class="card-tag">Baseline vs. Target</span>
+          </div>
+          <div id="validation-roc-chart" class="chart-container"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Confusion Matrices</h3>
+            <span class="card-tag">['Safe', 'Not Safe']</span>
+          </div>
+          <div id="validation-confusion-matrices" class="cm-grid"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h3>Continuous dBA Regression</h3>
+          <span class="card-tag" id="reg-benchmark-tag">Benchmark: MAE &le; 4.0 dBA</span>
+        </div>
+        <div class="grid-two-asymmetric">
+          <div>
+            <div id="regression-metrics-cards" class="reg-metrics-grid"></div>
+            <div id="regression-benchmark-note" class="benchmark-note"></div>
+          </div>
+          <div id="validation-reg-scatter" class="chart-container"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 5: REFERENCES -->
+    <section id="panel-reference" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-reference" hidden>
+      <article class="card">
+        <div class="card-header">
+          <h3>References</h3>
+        </div>
+        <div class="primer-compact">
+          <div>
+            <strong>Primary Dataset:</strong> National Institute for Occupational Safety and Health (NIOSH). (2024).
+            <em>NIOSH Health Hazard Evaluation Program noise measurements</em> [Data set]. Centers for Disease Control and Prevention (CDC).<br>
+            <a href="https://data.cdc.gov/National-Institute-for-Occupational-Safety-and-Hea/NIOSH-Health-Hazard-Evaluation-Program-Noise-Measu/87ea-ip25/about_data" target="_blank" rel="noopener noreferrer" style="color: var(--teal); font-weight: 600; text-decoration: underline;">
+              https://data.cdc.gov/National-Institute-for-Occupational-Safety-and-Hea/NIOSH-Health-Hazard-Evaluation-Program-Noise-Measu/87ea-ip25/about_data
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

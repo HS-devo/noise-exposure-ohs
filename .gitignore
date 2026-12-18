@@ -1,0 +1,35 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Test & coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & tool logs
+debug.log
+.DS_Store
+Thumbs.db
+
+# Local root documents & scratch files
+/*.pptx
+/*.docx
+/*.xlsx
+/*.pdf
+niosh_noise_data/datasets/
+niosh_noise_data/*.py
+
+# Local-only documentation
+docs/consulting/
+docs/portfolio/hs-portfolio-integration.md

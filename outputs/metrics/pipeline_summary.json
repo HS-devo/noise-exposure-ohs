@@ -1,0 +1,354 @@
+{
+  "metadata": {
+    "title": "NIOSH HHE Occupational Noise Exposure Analytics & Predictive Modeling",
+    "citation": "National Institute for Occupational Safety and Health (NIOSH). (2024). NIOSH Health Hazard Evaluation Program noise measurements [Data set]. Centers for Disease Control and Prevention (CDC).",
+    "citation_url": "https://data.cdc.gov/National-Institute-for-Occupational-Safety-and-Hea/NIOSH-Health-Hazard-Evaluation-Program-Noise-Measu/87ea-ip25/about_data",
+    "generated_at_utc": "2026-12-18T02:53:54Z",
+    "random_state": 42,
+    "niosh_rel_dba": 85.0,
+    "osha_pel_dba": 90.0
+  },
+  "pipeline_funnel": {
+    "raw_company": 150,
+    "raw_area": 1117,
+    "raw_personal": 1584,
+    "dedup_company": 77,
+    "dedup_area": 1111,
+    "dedup_personal": 1572,
+    "merged_rows": 1587,
+    "merged_cols": 31,
+    "cleaned_rows": 1479
+  },
+  "summary_stats": {
+    "count": 1479,
+    "mean": 88.124365,
+    "std": 10.017659,
+    "min": 51.8,
+    "q1": 82.487059,
+    "median": 87.7,
+    "q3": 94.7,
+    "max": 116.7,
+    "skew": -0.206611,
+    "iqr_lower": 64.167648,
+    "iqr_upper": 113.019411,
+    "outlier_count": 53,
+    "safe_count": 543,
+    "not_safe_count": 936,
+    "tier_counts": {
+      "safe": 543,
+      "warning": 333,
+      "danger": 603
+    }
+  },
+  "area_summary": {
+    "dedup_rows": 1111,
+    "unique_hhe": 49,
+    "sound_level_numeric_count": 29,
+    "sound_level_mean_dba": 88.77931,
+    "sound_level_max_dba": 105.0,
+    "niosh_rel_numeric_count": 6,
+    "niosh_rel_mean_dba": 77.0
+  },
+  "chi_square": {
+    "features": [
+      {
+        "feature": "Job Title",
+        "chi2": 1053.3506,
+        "p_value": 1.2412341664036556e-116,
+        "dof": 198,
+        "unique_count": 199
+      },
+      {
+        "feature": "Noise-generating activities",
+        "chi2": 952.0908,
+        "p_value": 5.469646599312499e-141,
+        "dof": 96,
+        "unique_count": 97
+      },
+      {
+        "feature": "NAICS Code",
+        "chi2": 835.1601,
+        "p_value": 4.64296675479243e-152,
+        "dof": 36,
+        "unique_count": 37
+      },
+      {
+        "feature": "NORA Sector",
+        "chi2": 479.4543,
+        "p_value": 2.089667732462619e-99,
+        "dof": 7,
+        "unique_count": 8
+      },
+      {
+        "feature": "Noise type (C/IMP/I)",
+        "chi2": 84.2768,
+        "p_value": 2.159693899422354e-17,
+        "dof": 4,
+        "unique_count": 5
+      }
+    ],
+    "collinearity_nora_vs_naics": {
+      "chi2": 9964.9547,
+      "p_value": 0.0,
+      "dof": 252
+    }
+  },
+  "models": {
+    "train_size": 1035,
+    "test_size": 444,
+    "baseline_depth7": {
+      "train_acc": 0.887923,
+      "test_acc": 0.869369,
+      "overall_acc": 0.882353,
+      "recall_not_safe": 0.850534,
+      "specificity_safe": 0.90184,
+      "precision_not_safe": 0.937255,
+      "f1_not_safe": 0.891791,
+      "roc_auc": 0.931893,
+      "confusion_matrix": [
+        [
+          147,
+          16
+        ],
+        [
+          42,
+          239
+        ]
+      ]
+    },
+    "enhanced_depth5": {
+      "train_acc": 0.915942,
+      "test_acc": 0.869369,
+      "overall_acc": 0.901961,
+      "recall_not_safe": 0.871886,
+      "specificity_safe": 0.865031,
+      "precision_not_safe": 0.917603,
+      "f1_not_safe": 0.894161,
+      "roc_auc": 0.945964,
+      "confusion_matrix": [
+        [
+          141,
+          22
+        ],
+        [
+          36,
+          245
+        ]
+      ]
+    },
+    "enhanced_depth7": {
+      "train_acc": 0.911111,
+      "test_acc": 0.880631,
+      "overall_acc": 0.901961,
+      "recall_not_safe": 0.854093,
+      "specificity_safe": 0.92638,
+      "precision_not_safe": 0.952381,
+      "f1_not_safe": 0.900563,
+      "roc_auc": 0.942875,
+      "confusion_matrix": [
+        [
+          151,
+          12
+        ],
+        [
+          41,
+          240
+        ]
+      ]
+    },
+    "depth_sweep": [
+      {
+        "depth": 1,
+        "train_acc": 0.897585,
+        "test_acc": 0.876126,
+        "overall_acc": 0.891143,
+        "recall_not_safe": 0.886121,
+        "specificity_safe": 0.858896,
+        "roc_auc": 0.872508
+      },
+      {
+        "depth": 2,
+        "train_acc": 0.876329,
+        "test_acc": 0.867117,
+        "overall_acc": 0.873563,
+        "recall_not_safe": 0.822064,
+        "specificity_safe": 0.944785,
+        "roc_auc": 0.908882
+      },
+      {
+        "depth": 3,
+        "train_acc": 0.910145,
+        "test_acc": 0.878378,
+        "overall_acc": 0.900609,
+        "recall_not_safe": 0.886121,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.935146
+      },
+      {
+        "depth": 4,
+        "train_acc": 0.912077,
+        "test_acc": 0.878378,
+        "overall_acc": 0.901961,
+        "recall_not_safe": 0.886121,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.942329
+      },
+      {
+        "depth": 5,
+        "train_acc": 0.915942,
+        "test_acc": 0.869369,
+        "overall_acc": 0.901961,
+        "recall_not_safe": 0.871886,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.945964
+      },
+      {
+        "depth": 6,
+        "train_acc": 0.920773,
+        "test_acc": 0.876126,
+        "overall_acc": 0.90737,
+        "recall_not_safe": 0.886121,
+        "specificity_safe": 0.858896,
+        "roc_auc": 0.948912
+      },
+      {
+        "depth": 7,
+        "train_acc": 0.911111,
+        "test_acc": 0.880631,
+        "overall_acc": 0.901961,
+        "recall_not_safe": 0.854093,
+        "specificity_safe": 0.92638,
+        "roc_auc": 0.942875
+      },
+      {
+        "depth": 8,
+        "train_acc": 0.925604,
+        "test_acc": 0.878378,
+        "overall_acc": 0.911427,
+        "recall_not_safe": 0.886121,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.946314
+      },
+      {
+        "depth": 9,
+        "train_acc": 0.925604,
+        "test_acc": 0.873874,
+        "overall_acc": 0.910074,
+        "recall_not_safe": 0.879004,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.947973
+      },
+      {
+        "depth": 10,
+        "train_acc": 0.925604,
+        "test_acc": 0.873874,
+        "overall_acc": 0.910074,
+        "recall_not_safe": 0.879004,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.948519
+      },
+      {
+        "depth": 11,
+        "train_acc": 0.925604,
+        "test_acc": 0.873874,
+        "overall_acc": 0.910074,
+        "recall_not_safe": 0.879004,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.948704
+      },
+      {
+        "depth": 12,
+        "train_acc": 0.925604,
+        "test_acc": 0.878378,
+        "overall_acc": 0.911427,
+        "recall_not_safe": 0.886121,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.949174
+      },
+      {
+        "depth": 13,
+        "train_acc": 0.925604,
+        "test_acc": 0.873874,
+        "overall_acc": 0.910074,
+        "recall_not_safe": 0.879004,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.948497
+      },
+      {
+        "depth": 14,
+        "train_acc": 0.925604,
+        "test_acc": 0.873874,
+        "overall_acc": 0.910074,
+        "recall_not_safe": 0.879004,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.948584
+      },
+      {
+        "depth": 15,
+        "train_acc": 0.925604,
+        "test_acc": 0.873874,
+        "overall_acc": 0.910074,
+        "recall_not_safe": 0.879004,
+        "specificity_safe": 0.865031,
+        "roc_auc": 0.948584
+      }
+    ],
+    "regression": {
+      "target_mae_benchmark": 4.0,
+      "single_tree_depth6": {
+        "mae": 2.701976,
+        "rmse": 4.64348,
+        "r2": 0.811332,
+        "target_mae_benchmark": 4.0,
+        "meets_mae_benchmark": true,
+        "tier_accuracy": 0.808559,
+        "binary_exceedance_recall": 0.911032
+      },
+      "random_forest": {
+        "n_estimators": 50,
+        "max_depth": 8,
+        "mae": 2.631544,
+        "rmse": 4.504215,
+        "r2": 0.822479,
+        "target_mae_benchmark": 4.0,
+        "meets_mae_benchmark": true,
+        "tier_accuracy": 0.797297,
+        "binary_exceedance_recall": 0.88968
+      }
+    }
+  },
+  "feature_importances": {
+    "baseline_depth7": {
+      "NAICS Code": 0.543546,
+      "Job Title": 0.221041,
+      "Noise-generating activities": 0.149376,
+      "Noise type (C/IMP/I)": 0.086036
+    },
+    "enhanced_depth5": {
+      "NAICS Code": 0.020653,
+      "Job Title": 0.855019,
+      "Noise-generating activities": 0.123635,
+      "Noise type (C/IMP/I)": 0.000694
+    },
+    "enhanced_depth7": {
+      "NAICS Code": 0.028747,
+      "Job Title": 0.843548,
+      "Noise-generating activities": 0.122589,
+      "Noise type (C/IMP/I)": 0.005116
+    },
+    "random_forest_regressor": {
+      "NAICS Code": 0.044213,
+      "Job Title": 0.57243,
+      "Noise-generating activities": 0.378994,
+      "Noise type (C/IMP/I)": 0.004363
+    }
+  },
+  "charts": [
+    "01_noise_distribution_compliance.png",
+    "02_sector_and_noise_type_risk.png",
+    "03_chi_square_feature_importance.png",
+    "04_depth_sweep_bias_variance.png",
+    "05_roc_and_confusion_comparison.png",
+    "06_regression_predicted_vs_actual.png"
+  ]
+}
